@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIAN BUDZIS — LEGAL QUEST RPG</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:#080810;color:#e8e8f0;font-family:'Press Start 2P',monospace;font-size:10px;min-height:100vh;overflow-x:hidden;}
+
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.1) 2px,rgba(0,0,0,.1) 4px);pointer-events:none;z-index:9999;}
+
+/* ── TITLE SCREEN ── */
+#TS{position:fixed;inset:0;background:#000028;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:200;}
+#TS::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(1px 1px at 8% 15%,#fff,transparent),radial-gradient(1px 1px at 22% 65%,#fff,transparent),
+  radial-gradient(1px 1px at 38% 28%,#fff,transparent),radial-gradient(1px 1px at 55% 78%,#fff,transparent),
+  radial-gradient(1px 1px at 70% 12%,#fff,transparent),radial-gradient(1px 1px at 85% 48%,#fff,transparent),
+  radial-gradient(2px 2px at 15% 88%,#fff,transparent),radial-gradient(2px 2px at 62% 42%,#fff,transparent),
+  radial-gradient(1px 1px at 90% 82%,#fff,transparent),radial-gradient(1px 1px at 45% 95%,#fff,transparent),
+  radial-gradient(1px 1px at 30% 50%,#fff,transparent),radial-gradient(2px 2px at 78% 25%,#fff,transparent);
+  pointer-events:none;}
+
+.t-hero{position:relative;z-index:1;animation:float 2.5s ease-in-out infinite;}
+.t-logo{position:relative;z-index:1;font-size:clamp(13px,3.2vw,22px);color:#f0c040;text-align:center;text-shadow:3px 3px 0 #7a5200;line-height:1.9;}
+.t-badge{position:relative;z-index:1;background:#c84c0c;color:#fff;font-size:8px;padding:6px 14px;border:2px solid #ff9966;}
+.t-sub{position:relative;z-index:1;font-size:clamp(7px,1.4vw,9px);color:#9999cc;letter-spacing:4px;}
+.t-ctrl{position:relative;z-index:1;font-size:7px;color:#8888bb;text-align:center;line-height:2.3;}
+.t-start{position:relative;z-index:1;font-family:'Press Start 2P',monospace;font-size:11px;color:#fff;background:none;border:none;cursor:pointer;animation:blink 1s step-end infinite;padding:0;}
+.t-copy{position:relative;z-index:1;font-size:7px;color:#555588;}
+
+/* ── GAME UI ── */
+#GU{display:none;flex-direction:column;min-height:100vh;background:#080810;}
+
+/* HUD */
+#hud{background:#080810;border-bottom:3px solid #1a1a3a;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:8px;}
+.hud-name{font-size:9px;color:#f0c040;}
+.hud-stats{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+.hstat{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.hstat-lbl{font-size:6px;color:#999;}
+.hstat-bar{width:65px;height:7px;background:#0a0a18;border:1px solid #2a2a5a;}
+.hstat-fill{height:100%;}
+.hud-lives{font-size:11px;color:#c84c0c;}
+
+/* MSG BOX */
+.msgbox{margin:10px 16px 0;background:#0d0d1e;border:3px solid #f0c040;padding:10px 16px;font-family:'VT323',monospace;font-size:19px;color:#e8e8f0;line-height:1.55;position:relative;}
+.msgbox::after{content:'▶';position:absolute;bottom:7px;right:12px;font-size:12px;color:#f0c040;animation:blink .8s step-end infinite;}
+
+/* MENU */
+.menu-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:10px 16px;}
+.mbtn{font-family:'Press Start 2P',monospace;font-size:7px;background:#12122a;color:#ccc;border:2px solid #2a2a5a;padding:10px 4px;cursor:pointer;text-align:center;transition:all .1s;line-height:1.7;}
+.mbtn .ico{font-size:18px;display:block;margin-bottom:5px;}
+.mbtn:hover,.mbtn.cur{background:#4a4aff;color:#000;border-color:#8888ff;transform:translateY(-2px);box-shadow:0 4px 0 #22228a;}
+.mbtn .sub{color:#999;font-size:6px;}
+.mbtn.cur .sub{color:#0a0a3a;}
+
+/* PANELS */
+.panel{display:none;padding:12px 16px 32px;animation:slideIn .3s ease;background:#080810;}
+.panel.on{display:block;}
+.panel-title{font-size:11px;color:#f0c040;border-bottom:3px solid #f0c040;padding-bottom:9px;margin-bottom:16px;}
+
+/* QUEST LOG */
+.qe{border-left:4px solid #4a4aff;padding:9px 13px;margin-bottom:12px;background:#0d0d1e;}
+.qe.new{border-left-color:#f0c040;}
+.qe-role{font-size:8px;color:#00ff88;margin-bottom:3px;}
+.qe-role.gold{color:#f0c040;}
+.qe-org{font-size:7px;color:#f0c040;margin-bottom:3px;}
+.qe-org.blue{color:#88aaff;}
+.qe-date{font-size:6px;color:#999;margin-bottom:7px;}
+.qe-desc{font-family:'VT323',monospace;font-size:19px;color:#ccc;line-height:1.45;}
+.qe-new-badge{display:inline-block;background:#f0c040;color:#000;font-size:6px;padding:2px 6px;margin-bottom:5px;font-family:'Press Start 2P',monospace;}
+
+/* SKILL TREE */
+.srow{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.sname{font-size:6px;color:#e8e8f0;width:205px;flex-shrink:0;line-height:1.6;}
+.sbar{flex:1;height:9px;background:#0a0a18;border:1px solid #2a2a5a;}
+.sfill{height:100%;background:linear-gradient(90deg,#00a860,#00ff88);}
+.slvl{font-size:6px;color:#f0c040;width:28px;text-align:right;}
+.info-card{background:#0d0d1e;border:1px solid #2a2a5a;padding:9px 11px;}
+.info-card-lbl{font-size:6px;color:#999;margin-bottom:5px;}
+.info-card-val{font-family:'VT323',monospace;font-size:18px;color:#e8e8f0;line-height:1.5;}
+.info-card-dim{color:#bbb;}
+
+/* ACHIEVEMENTS */
+.av{display:flex;align-items:flex-start;gap:12px;padding:9px 11px;background:#0d0d1e;border:1px solid #1a1a3a;margin-bottom:8px;transition:border-color .2s;}
+.av:hover{border-color:#f0c040;}
+.av-ico{font-size:24px;flex-shrink:0;width:34px;text-align:center;color:#f0c040;}
+.av-name{font-size:7px;color:#f0c040;margin-bottom:4px;}
+.av-desc{font-family:'VT323',monospace;font-size:17px;color:#aaa;line-height:1.5;}
+
+/* CHARACTER */
+.char-table{width:100%;border-collapse:collapse;margin-bottom:14px;}
+.char-table tr{border-bottom:1px solid #1a1a3a;}
+.char-table td{padding:8px 6px;font-family:'VT323',monospace;font-size:17px;color:#e8e8f0;}
+.char-table td:first-child{font-family:'Press Start 2P',monospace;font-size:6px;color:#999;width:38%;}
+
+/* CONTACT */
+.crow{display:flex;align-items:center;gap:12px;padding:11px;background:#0d0d1e;border:2px solid #1a1a3a;margin-bottom:8px;cursor:pointer;transition:border-color .2s;}
+.crow:hover{border-color:#00ff88;}
+.crow-ico{font-size:22px;flex-shrink:0;color:#4a4aff;}
+.crow-lbl{font-size:6px;color:#88aaff;margin-bottom:3px;}
+.crow-val{font-size:9px;color:#e8e8f0;}
+.crow-hint{margin-left:auto;font-size:6px;color:#999;}
+
+/* BOXES */
+.hbox{background:#0d0d1e;border:2px solid #f0c040;padding:12px 14px;font-family:'VT323',monospace;font-size:19px;color:#f0c040;line-height:1.6;margin-bottom:10px;}
+.hbox2{background:#0d0d1e;border:2px solid #4a4aff;padding:12px 14px;font-family:'VT323',monospace;font-size:18px;color:#aaccff;line-height:1.6;}
+
+.footer{text-align:center;font-size:7px;color:#6666aa;margin-top:24px;padding-top:12px;border-top:2px solid #1a1a3a;}
+
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:760px){
+  .menu-grid{grid-template-columns:repeat(3,1fr)!important;}
+  .sname{width:140px;}
+  .hud-stats{gap:8px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ TITLE ═══ -->
+<div id="TS">
+  <div class="t-hero">
+    <div style="width:24px;height:9px;background:#c84c0c;margin:0 auto;"></div>
+    <div style="width:32px;height:3px;background:#c84c0c;margin:0 auto;"></div>
+    <div style="width:28px;height:14px;background:#f8b060;margin:0 auto;"></div>
+    <div style="width:32px;height:16px;background:#1a3a8a;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:9px;color:#f0c040;">⚖</div>
+    <div style="display:flex;width:32px;margin:0 auto;gap:2px;">
+      <div style="flex:1;height:11px;background:#c06020;"></div>
+      <div style="flex:1;height:11px;background:#c06020;"></div>
+    </div>
+    <div style="position:absolute;margin-left:22px;margin-top:-32px;width:13px;height:11px;background:#703808;border:2px solid #4a2000;"></div>
+  </div>
+  <div class="t-logo">DAMIAN BUDZIS<br>LEGAL QUEST</div>
+  <div class="t-badge">LEGAL MANAGER CANDIDATE · GOG.COM</div>
+  <div class="t-sub">— RPG INTERACTIVE CV · 12Y EXP —</div>
+  <div style="height:1px;width:180px;background:#333;"></div>
+  <div class="t-ctrl">[MENU] NAWIGACJA SEKCJI &nbsp;·&nbsp; [CLICK] OTWÓRZ INFORMACJE</div>
+  <button class="t-start" onclick="startGame()">► PRESS START</button>
+  <div class="t-copy">© 2025 · A SIDE-QUEST APPLICATION FOR GOG.COM</div>
+</div>
+
+<!-- ═══ GAME UI ═══ -->
+<div id="GU">
+
+  <div id="hud">
+    <div class="hud-name">⚖ DAMIAN BUDZIS</div>
+    <div class="hud-stats">
+      <div class="hstat">
+        <div class="hstat-lbl">COMMON LAW</div>
+        <div class="hstat-bar"><div class="hstat-fill" style="width:95%;background:#4a4aff;"></div></div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-lbl">IP / B2B</div>
+        <div class="hstat-bar"><div class="hstat-fill" style="width:92%;background:#00ff88;"></div></div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-lbl">LEGAL EN</div>
+        <div class="hstat-bar"><div class="hstat-fill" style="width:90%;background:#f0c040;"></div></div>
+      </div>
+    </div>
+    <div class="hud-lives">♥ ♥ ♥</div>
+  </div>
+
+  <div class="msgbox">
+    Cześć, GOG Team! Aplikuję na stanowisko Legal Managera. Zamiast nudnego PDF-a — oddaję w Wasze ręce interaktywne CV w klimacie, który (mam nadzieję) Wam bliski. Wybierz sekcję z menu, by odkryć moją historię — a sekcja ♥ MISSION wyjaśnia, dlaczego właśnie GOG.
+  </div>
+
+  <div class="menu-grid">
+    <button class="mbtn cur" onclick="showPanel('mission',this)">
+      <span class="ico">♥</span>MISSION<br><span class="sub">(why GOG)</span>
+    </button>
+    <button class="mbtn" onclick="showPanel('profil',this)">
+      <span class="ico">📜</span>QUEST LOG<br><span class="sub">(doświadczenie)</span>
+    </button>
+    <button class="mbtn" onclick="showPanel('skills',this)">
+      <span class="ico">⚔</span>SKILL TREE<br><span class="sub">(umiejętności)</span>
+    </button>
+    <button class="mbtn" onclick="showPanel('achv',this)">
+      <span class="ico">★</span>ACHIEVEMENTS<br><span class="sub">(osiągnięcia)</span>
+    </button>
+    <button class="mbtn" onclick="showPanel('char',this)">
+      <span class="ico">♟</span>CHARACTER<br><span class="sub">(profil)</span>
+    </button>
+    <button class="mbtn" onclick="showPanel('contact',this)">
+      <span class="ico">♜</span>SAVE &amp; QUIT<br><span class="sub">(kontakt)</span>
+    </button>
+  </div>
+
+  <!-- ── MISSION (WHY GOG) ── -->
+  <div class="panel on" id="panel-mission">
+    <div class="panel-title">♥ MISSION — DLACZEGO GOG</div>
+
+    <div class="hbox">
+      ★ "Sprawić, by gry żyły wiecznie." — to jest brief, pod którym chcę pracować. Game Preservation Program GOG to nie marketing, tylko realny problem prawniczy: stare IP, nieistniejący wydawcy, rozdrobnione prawa, kontrakty na common law sprzed 30 lat. Dokładnie ten teren, na którym chciałbym podjąć wyzwanie codziennej pracy.
+    </div>
+
+    <div class="qe" style="border-left-color:#00ff88;">
+      <div class="qe-role gold">► WHY ME — TRZY POWODY</div>
+      <div class="qe-desc">
+        <span style="color:#f0c040;">1. Common law w praktyce.</span> Negocjowania umów na wzorcach USA / UK / NL z partnerami z USA, UK i Chin, w tym doświadczenie negocjacyjne z podwykonawcami na wielomilionowych kontraktach.<br><br>
+
+        <span style="color:#f0c040;">2. IP &amp; kontrakty.</span> Audyty kontraktowe IT, Statement of Work, Model Governance, prawo własności intelektualnej i nowych technologii — w środowisku, gdzie licencjonowanie cyfrowe i prawa pochodne to codzienność. Platform agreements — zgodnie z wymaganiami GOG-a.<br><br>
+
+        <span style="color:#f0c040;">3. Liderowanie zespołem prawnym.</span> Doświadczenie w zarządzaniu 3-osobowym zespołem własnej kancelarii. Wasza rola to 4 osoby — niemal identyczna skala. Wiem, jak budować procesy, dzielić obciążenia i rozwijać ludzi, a nie tylko delegować zadania.
+      </div>
+    </div>
+
+    <div class="qe" style="border-left-color:#88aaff;">
+      <div class="qe-role" style="color:#88aaff;">► HONEST DISCLOSURE</div>
+      <div class="qe-desc">
+        Nie udaję, że jestem hardcore graczem ani weteranem branży gier. Jestem prawnikiem, który <span style="color:#f0c040;">docenia, co GOG robi z dziedzictwem</span> — DRM-free, kuratorska selekcja, preservation. Mój background to IT / nowe technologie / B2B, w tym doświadczenie w common law — sektory sąsiadujące z e-commerce i cyfrową dystrybucją. <span style="color:#00ff88;">2 lata gaming experience to luka, którą zamknę szybciej, niż znajdziecie kogoś z gamingu, kto zna kontrakty common law na moim poziomie.</span> Wielki plus za przywrócenie do życia mojej ulubionej gry — ANNO 1602 A.D.
+      </div>
+    </div>
+
+    <div class="hbox2">
+      ★ FILOZOFIA: Dostosować regulacje prawne do wymagań biznesowych — nie ograniczać decyzji biznesowych do sztywnych przepisów. To Wasz język z oferty: "przekładanie zawiłych kwestii prawnych na prosty język biznesowy". Tak pracuję od 11 lat.
+    </div>
+
+    <div class="msgbox" style="margin:14px 0 0;border-color:#00ff88;">
+      ► READY PLAYER ONE — przejdź do QUEST LOG, aby zobaczyć doświadczenie, lub od razu do SAVE &amp; QUIT po kontakt.
+    </div>
+  </div>
+
+  <!-- ── QUEST LOG ── -->
+  <div class="panel" id="panel-profil">
+    <div class="panel-title">📜 QUEST LOG — DOŚWIADCZENIE ZAWODOWE</div>
+
+    <!-- JOB 1 — KANCELARIA WŁASNA (current) -->
+    <div class="qe">
+      <div class="qe-role">⚔ RADCA PRAWNY · WŁAŚCICIEL</div>
+      <div class="qe-org">Kancelaria Radcy Prawnego Damian Budzis</div>
+      <div class="qe-date">📅 2014 – obecnie (11+ lat) · Warszawa</div>
+      <div class="qe-desc">
+        Od 2020 r. kompleksowa obsługa przedsiębiorców krajowych i zagranicznych (USA, UK, Chiny).
+        <span style="color:#f0c040;">Liderowanie 3-osobowemu zespołowi kancelarii — rozwój ludzi, organizacja pracy działu, podział odpowiedzialności.</span>
+        Główne obszary: kontrakty B2B, w tym USA/UK/NL, prawo własności intelektualnej i nowych technologii, platform agreements i licencje IT, doradztwo strategiczne dla Zarządów (stakeholder management), prawo konsumenckie w obrocie B2C/B2B.<br><br>
+        <span style="color:#88aaff;">► Obsługa kontraktowa podmiotu z Chin posiadającego Oddział w Polsce — bezpośrednia współpraca z pionem zarządzającym w środowisku PL/EN/CN.</span><br>
+        <span style="color:#00ff88;">► Doświadczenie w kontraktach licencyjnych, SaaS, audytach IT — bezpośrednio przekładalne na digital distribution i platform agreements.</span>
+      </div>
+    </div>
+
+    <!-- JOB 2 — MON (NEW!) -->
+    <div class="qe new">
+      <div class="qe-new-badge">★ NOWE STANOWISKO</div>
+      <div class="qe-role gold">♛ RADCA PRAWNY</div>
+      <div class="qe-org blue">Ministerstwo Obrony Narodowej – 2. Regionalna Baza Logistyczna</div>
+      <div class="qe-date">📅 11.2025 – obecnie</div>
+      <div class="qe-desc">
+        Optymalizacja procesów zakupowych w skomplikowanej organizacyjnie strukturze, wprowadzanie usprawnień na etapie przygotowania i negocjowania umów.
+        <span style="color:#f0c040;">Wdrożenie nowoczesnych narzędzi i wzorców dokumentów w środowisku z wysokimi wymaganiami compliance.</span>
+        Doświadczenie przekładalne na każdą organizację o złożonej strukturze zakupowej i regulacyjnej.
+      </div>
+    </div>
+
+    <!-- JOB 3 — ZIEMBIŃSKI -->
+    <div class="qe">
+      <div class="qe-role">🛡 RADCA PRAWNY (współpraca)</div>
+      <div class="qe-org">Kancelaria Radcy Prawnego Dariusz Ziembiński & Partnerzy</div>
+      <div class="qe-date">📅 09.2016 – 02.2020</div>
+      <div class="qe-desc">
+        Obsługa prawna przedsiębiorców z sektora IT i nowych technologii (prawo handlowe, kontrakty B2B).
+        Współpraca na każdym etapie procesu zakupowego z pracownikami merytorycznymi po stronie Klienta.
+        Reprezentowanie Klientów przed <span style="color:#f0c040;">Krajową Izbą Odwoławczą (KIO)</span>.
+        Przygotowywanie opinii prawnych i pism procesowych. Prowadzenie szkoleń z PZP.
+      </div>
+    </div>
+
+    <!-- JOB 4 — KZP -->
+    <div class="qe">
+      <div class="qe-role">⚔ PRAWNIK</div>
+      <div class="qe-org">Grupa Doradcza KZP Sp. z o.o.</div>
+      <div class="qe-date">📅 06.2015 – 09.2016</div>
+      <div class="qe-desc">
+        Obsługa prawna przedsiębiorców z sektora IT i nowych technologii.
+        Współpraca na każdym etapie procesu zakupowego. Reprezentowanie Klientów przed KIO.
+        Przygotowywanie opinii prawnych i pism procesowych. Prowadzenie szkoleń z PZP.
+      </div>
+    </div>
+
+    <div class="hbox2" style="margin-top:16px;">
+      ★ WYKSZTAŁCENIE: OIRP Warszawa — aplikacja radcowska (2015–2017) · Akademia Leona Koźmińskiego — Mgr Prawo, stacjonarne (2009–2014) · zakres: prawo nowych technologii, zobowiązań, handlowe, IP, konsumenckie
+    </div>
+  </div>
+
+  <!-- ── SKILL TREE ── -->
+  <div class="panel" id="panel-skills">
+    <div class="panel-title">⚔ SKILL TREE — UMIEJĘTNOŚCI</div>
+    <div id="skill-list"></div>
+    <div style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;">
+      <div class="info-card">
+        <div class="info-card-lbl">JĘZYKI</div>
+        <div class="info-card-val">
+          🇵🇱 Polski — native<br>
+          🇬🇧 English — TOLES Higher cert.<br>
+          <span class="info-card-dim">Legal English</span>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-lbl">SYSTEMY I NARZĘDZIA</div>
+        <div class="info-card-val">
+          Legalis · Lex Omega<br>
+          AI / LLM tools<br>
+          <span class="info-card-dim">Nowoczesne narzędzia IT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ACHIEVEMENTS ── -->
+  <div class="panel" id="panel-achv">
+    <div class="panel-title">★ ACHIEVEMENTS ODBLOKOWANE</div>
+    <div id="achv-list"></div>
+  </div>
+
+  <!-- ── CHARACTER ── -->
+  <div class="panel" id="panel-char">
+    <div class="panel-title">♟ CHARACTER INFO — PROFIL</div>
+    <table class="char-table">
+      <tr><td>IMIĘ</td><td>Damian Budzis</td></tr>
+      <tr><td>KLASA</td><td style="color:#00ff88;">Radca Prawny · Właściciel Kancelarii</td></tr>
+      <tr><td>LEVEL</td><td style="color:#f0c040;">12+ lat praktyki (2013 – obecnie)</td></tr>
+      <tr><td>LOKACJA</td><td>Warszawa (gotowy do hybrydowego trybu 3 dni / tydz.)</td></tr>
+      <tr><td>JĘZYKI</td><td>PL (native) · EN TOLES Higher · Legal English</td></tr>
+      <tr><td>RYNKI</td><td style="color:#88aaff;">Polska · UK · USA · Chiny · NL</td></tr>
+      <tr><td>SPECJALIZACJA</td><td style="color:#f0c040;">B2B Common Law · IP · IT Law · Compliance · Platform Agreements</td></tr>
+      <tr><td>WZORCE UMÓW</td><td>Common law USA / UK / NL · Cross-border B2B</td></tr>
+      <tr><td>TRYB GRY</td><td style="color:#00ff88;">Full-time · hybryda · dostępny po uzgodnieniu</td></tr>
+    </table>
+    <div class="hbox">
+      ★ "I'VE GOT THIS" — postawa ownership. Własna kancelaria od 11 lat to praktyczny kurs odpowiedzialności za projekt od A do Z. Tam, gdzie inni widzą problem, ja szukam rozwiązania.
+    </div>
+    <div class="hbox2">
+      Liderowanie zespołem · Stakeholder management · Szybka asymilacja w organizacjach o złożonej strukturze · Praca pod presją czasu · Przekładanie zawiłych kwestii prawnych na prosty język biznesowy · Samodzielność i odpowiedzialność za projekty
+    </div>
+  </div>
+
+  <!-- ── CONTACT ── -->
+  <div class="panel" id="panel-contact">
+    <div class="panel-title">♜ SAVE &amp; QUIT — KONTAKT</div>
+    <div class="msgbox" style="margin:0 0 16px;border-color:#4a4aff;">
+      Gra dobiegła końca — czas na rozmowę! Kliknij pozycję aby skopiować dane kontaktowe.
+    </div>
+    <div class="crow" onclick="copyContact('dbudzis@bskp.legal',this)">
+      <div class="crow-ico">@</div>
+      <div>
+        <div class="crow-lbl">E-MAIL</div>
+        <div class="crow-val">dbudzis@bskp.legal</div>
+      </div>
+      <div class="crow-hint" data-hint>KLIKNIJ → KOPIUJ</div>
+    </div>
+    <div class="crow" onclick="copyContact('+48 516 220 143',this)">
+      <div class="crow-ico">#</div>
+      <div>
+        <div class="crow-lbl">TELEFON</div>
+        <div class="crow-val">+48 516 220 143</div>
+      </div>
+      <div class="crow-hint" data-hint>KLIKNIJ → KOPIUJ</div>
+    </div>
+    <div class="crow" style="cursor:default;">
+      <div class="crow-ico">+</div>
+      <div>
+        <div class="crow-lbl">LOKACJA</div>
+        <div class="crow-val">Warszawa, PL</div>
+      </div>
+    </div>
+    <div class="crow" onclick="copyContact('https://www.linkedin.com/in/damian-budzis-95914681/',this)">
+      <div class="crow-ico">★</div>
+      <div>
+        <div class="crow-lbl">LINKEDIN</div>
+        <div class="crow-val">linkedin.com/in/damian-budzis-95914681</div>
+      </div>
+      <div class="crow-hint" data-hint>KLIKNIJ → KOPIUJ</div>
+    </div>
+    <div style="margin-top:20px;text-align:center;padding:16px;background:#0d0d1e;border:2px solid #f0c040;">
+      <div style="font-size:11px;color:#f0c040;animation:blink 1s step-end infinite;">★ GAME CLEAR — THANKS FOR PLAYING ★</div>
+      <div style="font-size:7px;color:#999;margin-top:10px;">DAMIAN BUDZIS · LEGAL QUEST · APPLICATION FOR GOG · © 2025</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    LEGAL QUEST · MADE WITH ♥ FOR GOG · 2025<br>
+    <span style="color:#00ff88;">LIVES: ♥♥♥</span> · <span style="color:#f0c040;">COINS: ∞ MOTIVATION</span> · <span style="color:#88aaff;">XP: 12 YEARS</span>
+  </div>
+
+</div>
+
+<script>
+const SKILLS = [
+  ['Kontrakty B2B / common law (USA/UK/NL)', 95],
+  ['Prawo własności intelektualnej (IP)', 92],
+  ['Negocjacje umów z partnerami globalnymi', 93],
+  ['Platform agreements / licencje IT / SaaS', 88],
+  ['Prawo nowych technologii / IT Law', 90],
+  ['Prawo konsumenckie (B2C / B2B)', 82],
+  ['Legal English — TOLES Higher', 90],
+  ['Liderowanie zespołem prawnym', 85],
+  ['Compliance międzynarodowy', 86],
+  ['Doradztwo strategiczne Zarządów', 88],
+  ['Audyt kontraktowy / Model Governance', 87],
+  ['Prawo zamówień publicznych (PZP) / KIO', 95],
+  ['Stakeholder management', 84],
+  ['Integracja narzędzi AI w pracy prawnej', 82]
+];
+
+const ACHV = [
+  ['⚖', 'RADCA PRAWNY MASTER', 'Uprawnienia radcy prawnego po aplikacji OIRP Warszawa (2017). Własna kancelaria od 2014 r.'],
+  ['♛', 'COMMON LAW SPECIALIST', '11+ lat negocjowania umów z partnerami krajowymi oraz globalnymi. Praktyczne doświadczenie w common law w środowisku PL/EN/CN.'],
+  ['♟', 'GLOBAL COUNSEL', 'Obsługa klientów z USA, UK i Chin. Bezpośrednia współpraca z pionami zarządzającymi w trzech jurysdykcjach.'],
+  ['♜', 'TEAM LEAD LVL 5', 'Liderowanie 3-osobowym zespołem kancelarii — podział odpowiedzialności, rozwój ludzi, organizacja działu.'],
+  ['♞', 'IT CONTRACT SPECIALIST', 'Kompleksowe audyty umów IT, Statement of Work, Model Governance, platform agreements.'],
+  ['♝', 'DEAL MAKER', 'Negocjacje B2B z globalnymi partnerami technologicznymi — od term sheets po pełne kontrakty.'],
+  ['★', 'TOLES HIGHER CERTIFIED', 'Certyfikat Legal English — negocjowanie i opiniowanie umów po angielsku na profesjonalnym poziomie.'],
+  ['♙', 'ENTREPRENEUR LVL 11', 'Własna kancelaria od 2014 r. — 11+ lat samodzielnej praktyki, ownership w czystej formie.'],
+  ['🛠', 'TECH ADOPTER', 'Integracja narzędzi AI/LLM oraz nowoczesnych systemów IT do praktyki prawnej w celu zwiększenia produktywności zespołu.']
+];
+
+document.getElementById('skill-list').innerHTML = SKILLS.map(([n, p]) => `
+  <div class="srow">
+    <div class="sname">${n}</div>
+    <div class="sbar"><div class="sfill" style="width:${p}%"></div></div>
+    <div class="slvl">${p}%</div>
+  </div>`).join('');
+
+document.getElementById('achv-list').innerHTML = ACHV.map(([i, n, d]) => `
+  <div class="av">
+    <div class="av-ico">${i}</div>
+    <div>
+      <div class="av-name">${n}</div>
+      <div class="av-desc">${d}</div>
+    </div>
+  </div>`).join('');
+
+function startGame() {
+  document.getElementById('TS').style.display = 'none';
+  document.getElementById('GU').style.display = 'flex';
+  playChime([523, 659, 784, 1047, 1318]);
+}
+
+function showPanel(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.getElementById('panel-' + name).classList.add('on');
+  document.querySelectorAll('.mbtn').forEach(b => b.classList.remove('cur'));
+  btn.classList.add('cur');
+  playClick();
+}
+
+function copyContact(text, el) {
+  navigator.clipboard.writeText(text).then(() => {
+    const h = el.querySelector('[data-hint]');
+    if (h) { h.textContent = '✓ SKOPIOWANO!'; h.style.color = '#00ff88'; }
+    playNote(1047, .2);
+    setTimeout(() => { if (h) { h.textContent = 'KLIKNIJ → KOPIUJ'; h.style.color = ''; } }, 2000);
+  }).catch(() => {});
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('TS').style.display !== 'none') startGame();
+});
+
+let actx;
+function getCtx() { return actx || (actx = new (window.AudioContext || window.webkitAudioContext)()); }
+function playNote(f, d = .15, t = 'square', v = .055) {
+  try {
+    const ctx = getCtx(), o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = t; o.frequency.value = f;
+    g.gain.setValueAtTime(v, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + d);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + d + .05);
+  } catch (e) {}
+}
+function playChime(ns) { ns.forEach((f, i) => setTimeout(() => playNote(f, .18), i * 90)); }
+function playClick() { playNote(330, .07); }
+</script>
+</body>
+</html>
